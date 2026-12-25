@@ -1,15 +1,30 @@
 {
-  "name": "opencode-websearch-searchxng",
-  "module": "index.ts",
+  "name": "opencode-websearch-searxng",
+  "description": "OpenCode plugin adding the SearXNG websearch provider.",
+  "version": "0.1.0",
   "type": "module",
-  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
   "scripts": {
     "typecheck": "bun check"
   },
+  "keywords": [
+    "opencode",
+    "plugin",
+    "websearch",
+    "searxng"
+  ],
+  "license": "MIT",
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "typescript": "^7"
   },
   "peerDependencies": {
-    "typescript": "^7"
+    "@opencode/plugin": "^2.6.6",
+    "effect": "^4.0.1"
   }
 }
