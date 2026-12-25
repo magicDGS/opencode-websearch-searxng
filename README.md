@@ -1,23 +1,88 @@
-# opencode-websearch-searchxng
+# opencode-websearch-searxng
 
-To install dependencies:
+OpenCode plugin that adds a [SearXNG](https://docs.searxng.org/) websearch provider.
+
+Features include:
+
+- WebSearch engine extension using json API from SearXNG
+- Add headers to be used with SearXNG server's limiter
+- Max number of results could be changed to support more than the default's
+  from other opencode's WebSearch engines
+
+## Requirements
+
+- OpenCode V2 (the plugin uses the Effect plugin API from `@opencode/plugin/effect`).
+- A SearXNG instance with the `json` output format enabled.
+
+## Installation
+
+No installation is provided from NPM, but from github directly using one of the following package names
+(see [official docs](https://opencode.ai/docs/plugins/#manage)):
+
+- `github:magicdgs/opencode-websearch-searxng` (append `#vX.X.X` to pin a specific version)
+- `git+ssh://git@github.com/magicdgs/opencode-websearch-searxng.git` (append `)
+
+> [!NOTE]
+> You can append to any of the package names `#vX.X.X` to pin to a specific version,
+> or `#main` to use the latest unreleased changes.
+
+For example, to add the pinned `v0.1.0`:
 
 ```bash
-bun install
+opencode plugin add github:magicdgs/opencode-websearch-searxng#v0.1.0
 ```
 
-To run:
+The, configure it as your default websearch provider by setting in `opencode.jsonc`
+(see [official docs](https://opencode.ai/docs/websearch/)):
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  ...
+  "websearch": {
+    "provider": "searxng",
+  }
+  ...
+}
+```
+
+> [!TIP]
+> If the plugin is included, but `websearch.provider` is not set,
+> the provider is available for the `random` provider.
+
+## Configuration
+
+The plugin can be configured through plugin `options` (default values are shown):
+
+```jsonc
+{
+  ...
+  "plugins": [
+    ...
+    {
+      "package": "github:magicdgs/opencode-websearch-searxng",
+      "options": {
+        "url": "http://localhost:8888",
+        "maxResults": 8
+      }
+    }
+    ...
+  ]
+  ...
+}
+```
+
+> [!WARNING]
+> Invalid options make the plugin fail to load: `url` must be a non-empty string
+> and `maxResults` must be a positive integer.
+
+## Development
+
+Commands for development:
 
 ```bash
-bun run index.ts
+bun install # get dependencies
+bun test    # run the tests
+bun check   # typecheck & lint
+bun fix     # fix and format the code
 ```
-
-To type check:
-
-```bash
-bun check
-```
-
-Run `bun lint` to find problems in the code and `bun fmt` to format it.
-
-This project was created using `bun init` in bun v1.5.0. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.

@@ -1,11 +1,51 @@
-import { Plugin } from "@opencode/plugin/effect"
-import { Effect } from "effect"
+import { Plugin, WebSearch } from "@opencode/plugin/effect";
+import { Context, DateTime, Effect, Layer } from "effect";
+import { FetchHttpClient } from "effect/http";
+import { getOptions } from "./options";
+import { WEBSEARCH_ID, SERVICE_NAME, PLUGIN_ID } from "./constants";
+import { SearXNG, type SearxngResponse } from "./searxng";
 
+const parseSearxngResponse = (
+  response: SearxngResponse,
+  maxResults: number,
+): WebSearch.Result[] => {
+  return response.results.slice(0, maxResults).map((item) => ({
+    url: item.url,
+    ...(item.title ? { title: item.title } : {}),
+    ...(item.content ? { content: item.content } : {}),
+    time: item.publishedDate
+      ? { published: DateTime.toEpochMillis(item.publishedDate) }
+      : {},
+  }));
+};
+
+// define the plugin for websearch-searxng, which registers a websearch provider
 export default Plugin.define({
-  id: "websearch-searxng",
-  effect: (ctx) =>
-    Effect.gen(function* () {
-      yield* Effect.log("loading websearch-searxng plugin")
-      yield* Effect.addFinalizer(() => Effect.log("unloading websearch-searxng plugin"))
-    }),
-})
+  id: PLUGIN_ID,
+  effect: Effect.fn(`WebSearch.${WEBSEARCH_ID}`)(function* (ctx) {
+    yield* Effect.logInfo(`${PLUGIN_ID} loading`);
+    const options = getOptions(ctx.options);
+    // Build the service once at plugin load, so every search shares a single
+    // HTTP client instance.
+    const searxng = Context.get(
+      yield* Layer.build(
+        SearXNG.layer(options.url).pipe(Layer.provide(FetchHttpClient.layer)),
+      ),
+      SearXNG,
+    );
+    yield* ctx.websearch.transform((editor) => {
+      editor.add({
+        id: WEBSEARCH_ID,
+        name: SERVICE_NAME,
+        execute: ({ query }) =>
+          Effect.map(searxng.search(query), (response) =>
+            parseSearxngResponse(response, options.maxResults),
+          ),
+      });
+    });
+    // log that the plugin is loaded
+    yield* Effect.logInfo(
+      `${PLUGIN_ID} loaded - set '${WEBSEARCH_ID}' in your websearch to use it`,
+    );
+  }),
+});

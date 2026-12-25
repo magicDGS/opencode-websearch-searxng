@@ -1,5 +1,5 @@
 {
-  "name": "opencode-websearch-searxng",
+  "name": "@magicdgs/opencode-websearch-searxng",
   "description": "OpenCode plugin adding the SearXNG websearch provider.",
   "version": "0.1.0",
   "type": "module",
@@ -10,7 +10,9 @@
     "src"
   ],
   "scripts": {
-    "typecheck": "bun check"
+    "check": "bun check && bun lint",
+    "fix": "bun lint --fix && bun fmt",
+    "test": "bun test"
   },
   "keywords": [
     "opencode",
@@ -24,7 +26,7 @@
     "typescript": "^7"
   },
   "peerDependencies": {
-    "@opencode/plugin": "^2.6.6",
+    "@opencode/plugin": "^2.6.7",
     "effect": "^4.0.1"
   }
 }
