@@ -8,6 +8,7 @@ Features include:
 - Add headers to be used with SearXNG server's limiter
 - Max number of results could be changed to support more than the default's
   from other opencode's WebSearch engines
+- Rate limiting: limit the number concurrent requests during a time period
 
 ## Requirements
 
@@ -63,7 +64,12 @@ The plugin can be configured through plugin `options` (default values are shown)
       "package": "github:magicdgs/opencode-websearch-searxng",
       "options": {
         "url": "http://localhost:8888",
-        "maxResults": 8
+        "maxResults": 8,
+        // "rateLimit": false // disable rate limit
+        "rateLimit": {
+          "request": 1,
+          "duration": "1s"
+        }
       }
     }
     ...
@@ -73,8 +79,19 @@ The plugin can be configured through plugin `options` (default values are shown)
 ```
 
 > [!WARNING]
-> Invalid options make the plugin fail to load: `url` must be a non-empty string
-> and `maxResults` must be a positive integer.
+> Invalid options make the plugin fail to load:
+>
+> - `url` must be a non-empty string
+> - `maxResults` must be a positive integer
+> - `rateLimit.request` must be a positive integer
+> - `rateLimit.duration` must be a positive duration.
+
+### Rate limiting options
+
+Rate limiting is enabled by default (1 request/s). The plugin follows a bucket-based rate limiter,
+allowing the configured number of requests concurrently within the specified duration.
+
+Rate limit can be disabled with `"rateLimit": false`.
 
 ## Development
 

@@ -1,10 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { getOptions, type PluginOptions } from "../src/options";
+import { Duration } from "effect";
 import { SchemaError } from "effect/Schema";
 
 const EXPECTED_DEFAULT = {
   url: new URL("http://localhost:8888"),
   maxResults: 8,
+  rateLimit: {
+    request: 1,
+    duration: Duration.fromInputUnsafe("1 second"),
+  },
 } satisfies Required<PluginOptions>;
 
 describe("getOptions", () => {
@@ -49,5 +54,72 @@ describe("getOptions", () => {
     expect(() => getOptions({ maxResults: Number.POSITIVE_INFINITY })).toThrow(
       SchemaError,
     );
+  });
+
+  test("accept disable rateLimit options", () => {
+    const result = getOptions({ rateLimit: false });
+    expect(result).toEqual({
+      ...EXPECTED_DEFAULT,
+      rateLimit: false,
+    });
+  });
+
+  test("accepts valid rateLimit options", () => {
+    const result = getOptions({
+      rateLimit: { request: 5, duration: "1ms" },
+    });
+    expect(result).toEqual({
+      ...EXPECTED_DEFAULT,
+      rateLimit: {
+        request: 5,
+        duration: Duration.fromInputUnsafe("1 millis"),
+      },
+    });
+  });
+
+  test("accepts decimal rateLimit.duration", () => {
+    const result = getOptions({
+      rateLimit: { request: 5, duration: "0.5ms" },
+    });
+    expect(result).toEqual({
+      ...EXPECTED_DEFAULT,
+      rateLimit: {
+        request: 5,
+        duration: Duration.fromInputUnsafe("0.5 millis"),
+      },
+    });
+  });
+
+  test("throws on non-positive rateLimit.request", () => {
+    expect(() =>
+      getOptions({ rateLimit: { request: 0, duration: "1ms" } }),
+    ).toThrow(SchemaError);
+    expect(() =>
+      getOptions({ rateLimit: { request: -1, duration: "1ms" } }),
+    ).toThrow(SchemaError);
+  });
+
+  test("throws on non-integer rateLimit.request", () => {
+    expect(() =>
+      getOptions({ rateLimit: { request: 3.5, duration: "1ms" } }),
+    ).toThrow(SchemaError);
+    expect(() =>
+      getOptions({ rateLimit: { request: Number.NaN, duration: "1ms" } }),
+    ).toThrow(SchemaError);
+  });
+
+  test("throws on negative request.duration", () => {
+    expect(() =>
+      getOptions({ rateLimit: { request: 1, duration: "0ms" } }),
+    ).toThrow(SchemaError);
+    expect(() =>
+      getOptions({ rateLimit: { request: 1, duration: "-1ms" } }),
+    ).toThrow(SchemaError);
+  });
+
+  test("throws on invalid request.duration", () => {
+    expect(() =>
+      getOptions({ rateLimit: { request: 1, duration: "not-a-duration" } }),
+    ).toThrow(SchemaError);
   });
 });

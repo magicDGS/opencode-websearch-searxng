@@ -23,10 +23,14 @@
   "license": "MIT",
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/ms": "^2.1.0",
     "typescript": "^7"
   },
   "peerDependencies": {
     "@opencode/plugin": "^2.6.7",
     "effect": "^4.0.1"
+  },
+  "dependencies": {
+    "ms": "^2.1.3"
   }
 }

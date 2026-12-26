@@ -4,6 +4,7 @@ import { FetchHttpClient } from "effect/http";
 import { getOptions } from "./options";
 import { WEBSEARCH_ID, SERVICE_NAME, PLUGIN_ID } from "./constants";
 import { SearXNG, type SearxngResponse } from "./searxng";
+import { effect as rateLimiterEffect } from "./rate-limiter";
 
 const parseSearxngResponse = (
   response: SearxngResponse,
@@ -33,12 +34,15 @@ export default Plugin.define({
       ),
       SearXNG,
     );
+    // Create the rate limiter from the options to be apply to the query
+    const rateLimiter = yield* rateLimiterEffect(options.rateLimit);
+
     yield* ctx.websearch.transform((editor) => {
       editor.add({
         id: WEBSEARCH_ID,
         name: SERVICE_NAME,
         execute: ({ query }) =>
-          Effect.map(searxng.search(query), (response) =>
+          Effect.map(rateLimiter.apply(searxng.search(query)), (response) =>
             parseSearxngResponse(response, options.maxResults),
           ),
       });
