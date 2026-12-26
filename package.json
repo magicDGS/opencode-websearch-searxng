@@ -1,7 +1,7 @@
 {
   "name": "@magicdgs/opencode-websearch-searxng",
   "description": "OpenCode plugin adding the SearXNG websearch provider.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

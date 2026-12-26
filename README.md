@@ -27,10 +27,10 @@ No installation is provided from NPM, but from github directly using one of the 
 > You can append to any of the package names `#vX.X.X` to pin to a specific version,
 > or `#main` to use the latest unreleased changes.
 
-For example, to add the pinned `v0.1.0`:
+For example, to add the pinned `v0.2.0`:
 
 ```bash
-opencode plugin add github:magicdgs/opencode-websearch-searxng#v0.1.0
+opencode plugin add github:magicdgs/opencode-websearch-searxng#v0.2.0
 ```
 
 The, configure it as your default websearch provider by setting in `opencode.jsonc`
