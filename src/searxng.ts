@@ -35,7 +35,7 @@ export class SearXNG extends Context.Service<
   }
 >()(`service/${SERVICE_NAME}`) {
   static readonly layer = (
-    url: string,
+    url: URL,
   ): Layer.Layer<SearXNG, never, HttpClient.HttpClient> =>
     Layer.effect(
       SearXNG,

@@ -8,7 +8,7 @@ import {
 } from "effect/http";
 import { SearXNG } from "../src/searxng";
 
-const TEST_URL = "http://searxng.test";
+const TEST_URL = new URL("http://searxng.test");
 
 // Minimal valid SearXNG payload: one complete result and one with null fields.
 const PAYLOAD = {
@@ -89,7 +89,7 @@ describe("SearXNG", () => {
     await Effect.runPromise(search("effect ts").pipe(Effect.provide(layer)));
     expect(captured).toHaveLength(1);
     const { url } = captured[0]!;
-    expect(url.origin).toBe(TEST_URL);
+    expect(url.origin).toBe("http://searxng.test");
     expect(url.pathname).toBe("/");
     expect(url.searchParams.get("q")).toBe("effect ts");
     expect(url.searchParams.get("format")).toBe("json");
